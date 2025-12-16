@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DSR Calc">
+    <title>Premium Bank DSR Calculator</title>
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            /* Glassy */
+            --bg-card-hover: rgba(51, 65, 85, 0.8);
+            --input-bg: rgba(15, 23, 42, 0.6);
+
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+
+            --border: rgba(148, 163, 184, 0.1);
+
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.4);
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background-color: #090412;
+            /* Deep Black-Purple */
+            /* Galaxy Background Layers: Deep Purples, Violets, and Luxury Gold/Stars */
+            background-image:
+                radial-gradient(circle at 50% 100%, rgba(88, 28, 135, 0.5) 0%, transparent 60%),
+                radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 15% 45%, rgba(76, 29, 149, 0.3) 0%, transparent 45%),
+                radial-gradient(1.5px 1.5px at 15% 15%, white 100%, transparent),
+                radial-gradient(1px 1px at 25% 65%, rgba(255, 255, 255, 0.8) 100%, transparent),
+                radial-gradient(2px 2px at 85% 35%, rgba(255, 255, 255, 0.9) 100%, transparent),
+                radial-gradient(1px 1px at 55% 85%, rgba(255, 255, 255, 0.6) 100%, transparent);
+
+            background-size: 140% 140%, 120% 120%, 130% 130%, 550px 550px, 400px 400px, 600px 600px, 350px 350px;
+            background-attachment: fixed;
+            animation: cosmicFloat 45s ease-in-out infinite alternate;
+
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+            /* Reduced padding for mobile */
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        @keyframes cosmicFloat {
+            0% {
+                background-position:
+                    0% 0%, 0% 0%, 0% 0%,
+                    0 0, 0 0, 0 0, 0 0;
+            }
+
+            100% {
+                background-position:
+                    10% 15%, -10% -5%, 5% 10%,
+                    30px 40px, -20px 25px, 40px -30px, -15px 15px;
+            }
+        }
+
+        .app-container {
+            max-width: 900px;
+            /* Slightly wider for better grid */
+            margin: 0 auto;
+        }
+
+        /* Typography */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            letter-spacing: -0.02em;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Cards (Glassmorphism) */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+            margin-top: 0;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        /* Grid Layout - Changed to Single Column for the main input card */
+        .grid-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Internal Input Grid */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        .sub-header {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Input Fields */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .input-field label,
+        .input-grid label {
+            font-size: 0.85rem;
+            /* Reverted from 0.95rem */
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 0.2rem;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-size: 16px;
+            /* Optimized for Mobile to prevent iOS zoom */
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+            /* Ensure padding doesn't overflow */
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #facc15;
+            background: rgba(250, 204, 21, 0.05);
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.1);
+        }
+
+        .section-label {
+            font-size: 0.9rem !important;
+            /* Increased from 0.8rem */
+            font-weight: 600;
+        }
+
+        /* Special Inputs */
+        .highlight label {
+            color: var(--primary);
+        }
+
+        .highlight input {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        /* Results Section */
+        .summary-stats {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        #eligibleCount {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .global-stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.25rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .stat-item span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item strong {
+            font-size: 1.4rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Bank Grid */
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .bank-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: visible;
+            word-wrap: break-word;
+            min-height: 400px;
+        }
+
+        .bank-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .bank-card.approved {
+            border-left: 3px solid var(--success);
+        }
+
+        .bank-card.rejected {
+            border-left: 3px solid var(--danger);
+        }
+
+        /* Glow Effects */
+        .bank-card.approved:hover {
+            box-shadow: 0 0 20px -5px var(--success-glow);
+            border-color: var(--success);
+        }
+
+        .bank-card.rejected:hover {
+            box-shadow: 0 0 20px -5px var(--danger-glow);
+            border-color: var(--danger);
+        }
+
+        .bank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .bank-name {
+            margin: 0;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .bank-status {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .bank-card.approved .bank-status {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .bank-card.rejected .bank-status {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+        }
+
+        /* In-Card Calculations */
+        .bank-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-block.full-width {
+            grid-column: span 2;
+            text-align: center;
+        }
+
+        .detail-block .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .detail-block strong {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+
+        .val-income {
+            color: #60a5fa !important;
+        }
+
+        /* Progress Bar */
+        .dsr-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-muted);
+        }
+
+        .dsr-info strong {
+            color: white;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .limit-reason {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: right;
+            font-style: italic;
+        }
+
+        .click-hint {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            opacity: 0;
+            transform: translateY(5px);
+            transition: all 0.3s;
+        }
+
+        .bank-card:hover .click-hint {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* DSR Tier Display */
+        .dsr-tiers {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dsr-tiers-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .tier-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.4rem 0.6rem;
+            margin-bottom: 0.3rem;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .tier-item.active {
+            background: rgba(250, 204, 21, 0.15);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        .tier-range {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .tier-item.active .tier-range {
+            color: #facc15;
+        }
+
+        .tier-limit {
+            color: white;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .tier-item.active .tier-limit {
+            color: #facc15;
+        }
+
+
+        /* --- LUXURY MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 11, 20, 0.85);
+            /* Deep dark overlay */
+            backdrop-filter: blur(16px);
+            /* Stronger blur for focus */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.hidden {
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            width: 95%;
+            max-width: 550px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 0 40px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            /* Inner rim */
+            overflow: hidden;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Affordability Dashboard */
+        .affordability-item {
+            display: grid;
+            grid-template-columns: 100px 1fr 120px;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .afford-name {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .afford-val {
+            text-align: right;
+            font-weight: 700;
+            color: white;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .afford-bar-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .afford-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .afford-bar-fill.covered {
+            background: #4ade80;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
+        }
+
+        .afford-bar-fill.short {
+            background: #facc15;
+        }
+
+        /* Yellow for partial/short */
+        .afford-bar-fill.rejected {
+            background: #f43f5e;
+            opacity: 0.5;
+        }
+
+        .afford-status {
+            font-size: 0.75rem;
+            text-align: right;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .status-surplus {
+            color: #4ade80;
+        }
+
+        .status-shortfall {
+            color: #f43f5e;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        .slider.round {
+            border-radius: 34px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        /* Action Button */
+        .action-btn {
+            background: linear-gradient(135deg, #facc15 0%, #ea580c 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 3rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.6);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            /* Reduced */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: white;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            /* Reduced gap */
+        }
+
+        /* Status Section with Neon Glow */
+        .modal-status-section {
+            text-align: center;
+            padding: 2rem 0 1.5rem 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+        }
+
+        .status-badge.large {
+            font-size: 1.8rem;
+            padding: 0.75rem 2.5rem;
+            display: inline-block;
+            border-radius: 99px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .status-badge.large.approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.2), inset 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .status-badge.large.rejected {
+            background: rgba(244, 63, 94, 0.1);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.2), inset 0 0 20px rgba(244, 63, 94, 0.1);
+        }
+
+        #modalLimitMsg {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        /* Calculation Breakdown Layout */
+        .modal-body {
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        .calc-breakdown {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .calc-breakdown h3 {
+            margin-top: 0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        .calc-row strong {
+            color: white;
+        }
+
+        .calc-row.total {
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.15);
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        /* Final Math Display */
+        .final-calc {
+            margin-top: 1.5rem;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.1), rgba(30, 58, 138, 0.2));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 1.5rem;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shine effect on result */
+        .final-calc::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.8), transparent);
+        }
+
+        .math-equation {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            color: #bfdbfe;
+        }
+
+        .math-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .math-label {
+            font-size: 0.8rem;
+            color: #60a5fa;
+            text-transform: uppercase;
+        }
+
+        .math-val {
+            font-family: monospace;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .math-result-row {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Bank Grade DSR Calculator</h1>
+            <p>Professional Eligibility Assessment</p>
+        </header>
+
+        <main>
+            <div class="grid-layout">
+                <!-- Unified Financial Details Section -->
+                <section class="card full-width-inputs">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+                        <h2 style="margin:0">Financial Details</h2>
+                    </div>
+
+                    <!-- Applicant 1 Section -->
+                    <div id="app1Section">
+                        <h3 class="section-label"
+                            style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem">
+                            Applicant 1 (Main)</h3>
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label>Basic Salary (RM)</label>
+                                <input type="number" inputmode="decimal" id="basicSalary" placeholder="e.g. 5000">
+                            </div>
+                            <div class="input-group">
+                                <label>Fixed Allowance (RM)</label>
+                                <input type="number" inputmode="decimal" id="fixedAllowance" placeholder="e.g. 500">
+                            </div>
+                            <div class="input-group">
+                                <label>OT / Average (RM)</label>
+                                <input type="number" inputmode="decimal" id="variableIncome" placeholder="e.g. 1000">
+                            </div>
+                            <div class="input-group">
+                                <label>Rental Income (RM)</label>
+                                <input type="number" inputmode="decimal" id="rentalIncome" placeholder="e.g. 1200">
+                            </div>
+                            <div class="input-group">
+                                <label>Commitments (RM)</label>
+                                <input type="number" inputmode="decimal" id="existingCommitments"
+                                    placeholder="Loans, PTPTN...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Applicant 2 Section (Hidden by default) -->
+                    <div id="app2Section"
+                        style="margin-top:1.5rem; border-top:1px dashed rgba(255,255,255,0.1); padding-top:1rem">
+                        <h3 class="section-label"
+                            style="color:#facc15; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem">
+                            Applicant 2 (Joint)</h3>
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label>Basic Salary (RM)</label>
+                                <input type="number" inputmode="decimal" id="basicSalary2" placeholder="e.g. 4000">
+                            </div>
+                            <div class="input-group">
+                                <label>OT / Average (RM) <small style="opacity:0.6">(Optional)</small></label>
+                                <input type="number" inputmode="decimal" id="variableIncome2" placeholder="e.g. 500">
+                            </div>
+                            <div class="input-group">
+                                <label>Commitments (RM)</label>
+                                <input type="number" inputmode="decimal" id="existingCommitments2"
+                                    placeholder="Loans, PTPTN...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property & Other Intecome -->
+                    <div style="margin-top:1.5rem; border-top:1px dashed rgba(255,255,255,0.1); padding-top:1rem">
+                        <h3 class="section-label"
+                            style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem">
+                            Property & Loan Details</h3>
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label>SPA Price (RM)</label>
+                                <input type="number" inputmode="decimal" id="spaPrice" placeholder="e.g. 500000">
+                            </div>
+                            <div class="input-group">
+                                <label>Loan Margin (%)</label>
+                                <input type="number" inputmode="decimal" id="loanMargin" placeholder="100" value="100">
+                            </div>
+                            <div class="input-group">
+                                <label>Loan Tenure (Years)</label>
+                                <input type="number" inputmode="decimal" id="loanTenure" value="35">
+                            </div>
+                            <div class="input-group">
+                                <label>Interest Rate (%)</label>
+                                <input type="number" inputmode="decimal" id="interestRate" value="3.85">
+                            </div>
+                        </div>
+                    </div>
+            </div>
+
+
+            </section>
+    </div>
+
+    <!-- New: Max Affordability Dashboard -->
+    <section class="card" id="affordabilitySection">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem">
+            <h2
+                style="margin:0; background: linear-gradient(to right, #facc15, #ea580c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Max Affordability Check</h2>
+            <div style="text-align:right">
+                <small style="color:var(--text-muted); display:block">Target Loan</small>
+                <strong id="targetLoanDisplay" style="font-size:1.2rem; color:white">RM 0</strong>
+            </div>
+        </div>
+
+        <div id="affordabilityList" style="display:flex; flex-direction:column; gap:1rem">
+            <!-- Dynamic Bars will go here -->
+            <div class="empty-state" style="padding:1rem">Enter details to see analysis</div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-container">
+        <div class="results-header">
+            <h2>Bank Eligibility Breakdown</h2>
+            <div class="summary-stats">
+                <span id="eligibleCount">0</span> Banks Available
+            </div>
+        </div>
+
+        <div class="global-stats">
+            <div class="stat-item">
+                <span>Total Net Income</span>
+                <strong id="displayIncome">RM 0.00</strong>
+            </div>
+            <div class="stat-item">
+                <span>Monthly Installment</span>
+                <strong id="displayInstallment">RM 0.00</strong>
+            </div>
+            <div class="stat-item">
+                <span>Total Commitments</span>
+                <strong id="displayCommitments">RM 0.00</strong>
+            </div>
+        </div>
+
+        <div id="bankResultsList" class="bank-grid">
+            <!-- Bank Cards will be injected here via JS -->
+            <div class="empty-state">Enter income details to see bank eligibility</div>
+        </div>
+    </section>
+    </main>
+    </div>
+
+    <!-- Detailed Calculation Modal -->
+    <div id="detailModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modalBankName" style="margin:0; font-size:1.2rem">Bank Analysis</h3>
+                    <div id="modalLimitMsg" style="font-size:0.8rem; color:var(--text-muted)">Tier Info</div>
+                </div>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+
+            <div id="modalStatus"
+                style="text-align:center; padding:0.5rem; border-radius:8px; margin-bottom:1rem; font-weight:bold; letter-spacing:1px">
+                STATUS
+            </div>
+
+            <div class="modal-grid">
+                <div class="modal-section">
+                    <h4>Income Recognition</h4>
+                    <div class="detail-row"><span>Basic Salary</span> <strong id="modalBasic">RM 0</strong></div>
+                    <div class="detail-row"><span>Fixed Allowance</span> <strong id="modalAllowance">RM 0</strong></div>
+                    <div class="detail-row"><span>Variable (Adj)</span> <strong id="modalVariable">RM 0</strong></div>
+                    <div class="detail-row"><span>Rental (Adj)</span> <strong id="modalRental">RM 0</strong></div>
+                    <div class="detail-row total"><span>Total Recog.</span> <strong id="modalTotalIncome"
+                            style="color:#facc15">RM 0</strong></div>
+                </div>
+
+                <div class="modal-section">
+                    <h4>Affordability Limits</h4>
+                    <div class="detail-row"><span>DSR Limit</span> <strong id="modalLimitPct">0%</strong></div>
+                    <div class="detail-row"><span>Max Allowed Debt</span> <strong id="modalMaxAllowed">RM 0</strong>
+                    </div>
+                    <div class="detail-row"><span>Existing Commits</span> <strong id="modalExisting"
+                            style="color:#f43f5e">RM 0</strong></div>
+                    <div class="detail-row total"><span>Available for Loan</span> <strong id="modalInstallmentCap">RM
+                            0</strong></div>
+                    <div class="detail-row highlight"><span>Max Loan Amount</span> <strong id="modalMaxLoan"
+                            style="font-size:1.1rem">RM 0</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <template id="bankCardTemplate">
+        <div class="bank-card clickable">
+            <div class="bank-header">
+                <h3 class="bank-name">Bank Name</h3>
+                <span class="bank-status">PENDING</span>
+            </div>
+
+            <div class="bank-details">
+                <div class="detail-block">
+                    <span class="label">Recog. Income</span>
+                    <strong class="val-income">RM 0</strong>
+                </div>
+                <div class="detail-block">
+                    <span class="label">Commitments</span>
+                    <strong class="val-commit">RM 0</strong>
+                </div>
+                <div class="detail-block full-width"
+                    style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px dashed rgba(255,255,255,0.1)">
+                    <div
+                        style="display:flex; justify-content:space-between; font-size:0.85rem; color:#cbd5e1; margin-bottom:0.3rem">
+                        <span>NDI Left: <strong class="val-ndi-left" style="color:white">RM 0</strong></span>
+                        <span>Min: <span class="val-ndi-min">0</span></span>
+                    </div>
+                    <div style="font-size:0.75rem; text-align:center; color:#94a3b8" class="val-ndi-status">NDI Check
+                    </div>
+                </div>
+
+                <div class="detail-block full-width"
+                    style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); border-radius:8px; padding:0.5rem">
+                    <span class="label" style="color:#facc15">Max Loan (Based on DSR)</span>
+                    <strong class="val-max-loan" style="font-size:1.1rem; color:#facc15; display:block">RM 0</strong>
+                </div>
+            </div>
+
+            <div class="dsr-bar-container">
+                <div class="dsr-info">
+                    <span>DSR: <strong class="val-dsr">0%</strong></span>
+                    <span>Limit: <strong class="val-limit">0%</strong></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="limit-reason">Reason: Tier 1</div>
+            </div>
+
+            <!-- DSR Tiers Display -->
+            <div class="dsr-tiers">
+                <div class="dsr-tiers-title">DSR Tier Limits</div>
+                <div class="tier-list">
+                    <!-- Tiers will be injected by JavaScript -->
+                </div>
+            </div>
+
+            <div class="click-hint">Tap for details</div>
+        </div>
+    </template>
+
+
+    <script>
+        // DSR Logic Controller - Verified Integrity v5
+
+        // --- Constants & Config ---
+        const LOAN_MARGIN = 0.90;
+        const EPF_SOCSO_Rate = 0.11; // 11%
+        const BANKS = {
+            'maybank': {
+                name: 'Maybank',
+                recognition: { variable: 0.8, rental: 0.5 },
+                ndi: { single: 1200, joint: 2400 },
+                dsrRules: [
+                    { maxIncome: 3500, limit: 40 },
+                    { maxIncome: Infinity, limit: 70 }
+                ]
+            },
+            'public': {
+                name: 'Public Bank',
+                recognition: { variable: 1.0, rental: 1.0 },
+                ndi: { single: 1400, joint: 2800 },
+                dsrRules: [
+                    { maxIncome: 4999.99, limit: 60 },
+                    { maxIncome: Infinity, limit: 70 }
+                ]
+            },
+            'hlb': {
+                name: 'Hong Leong Bank',
+                recognition: { variable: 0.9, rental: 0.7 },
+                ndi: { single: 900, joint: 1800 },
+                dsrRules: [
+                    { maxIncome: 2000, limit: 50 },
+                    { maxIncome: 3000, limit: 60 },
+                    { maxIncome: 5000, limit: 75 },
+                    { maxIncome: Infinity, limit: 85 }
+                ]
+            },
+            'cimb': {
+                name: 'CIMB Bank',
+                recognition: { variable: 1.0, rental: 1.0 },
+                ndi: { single: 1100, joint: 2400 },
+                dsrRules: [
+                    { maxIncome: 3000, limit: 60 },
+                    { maxIncome: Infinity, limit: 75 }
+                ]
+            },
+            'ambank': {
+                name: 'Ambank',
+                minIncome: 3000,
+                recognition: { variable: 1.0, rental: 0.8 },
+                dsrRules: [
+                    { maxIncome: Infinity, limit: 80 }
+                ]
+            },
+            'rhb': {
+                name: 'RHB Bank',
+                recognition: { variable: 0.85, rental: 0.85 },
+                dsrRules: [
+                    { maxIncome: 2999, limit: 60 },
+                    { maxIncome: 4999, limit: 70 },
+                    { maxIncome: 7999, limit: 80 },
+                    { maxIncome: 12999, limit: 85 },
+                    { maxIncome: Infinity, limit: 90 }
+                ]
+            },
+            'affin': {
+                name: 'AFFIN Bank',
+                recognition: { variable: 0.8, rental: 0.8 },
+                dsrRules: [
+                    { maxIncome: 2999, limit: 60 },
+                    { maxIncome: 4999, limit: 60 },
+                    { maxIncome: 7999, limit: 70 },
+                    { maxIncome: 9999, limit: 80 },
+                    { maxIncome: Infinity, limit: 85 }
+                ]
+            },
+            'uob': {
+                name: 'UOB',
+                recognition: { variable: 1.0, rental: 0.6 },
+                dsrRules: [
+                    { maxIncome: 3000, limit: 0 },
+                    { maxIncome: 5000, limit: 60 },
+                    { maxIncome: 8000, limit: 70 },
+                    { maxIncome: Infinity, limit: 80 }
+                ]
+            }
+        };
+
+        // --- DOM Elements (Populated on Load) ---
+        let inputs = {};
+
+        const display = {
+            income: document.getElementById('displayIncome'),
+            installment: document.getElementById('displayInstallment'),
+            commitments: document.getElementById('displayCommitments'),
+            resultsList: document.getElementById('bankResultsList'),
+            eligibleCount: document.getElementById('eligibleCount'),
+            template: document.getElementById('bankCardTemplate')
+        };
+
+        // --- Helper Functions ---
+        function getNumber(element) {
+            if (!element) return 0;
+            return parseFloat(element.value) || 0;
+        }
+
+        function formatCurrency(num) {
+            return 'RM ' + num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calculateMonthlyInstallment(principal, annualRate, tenureYears) {
+            if (principal <= 0 || annualRate <= 0 || tenureYears <= 0) return 0;
+            const monthlyRate = (annualRate / 100) / 12;
+            const months = tenureYears * 12;
+            const x = Math.pow(1 + monthlyRate, months);
+            if (x === 1) return principal / months;
+            return (principal * monthlyRate * x) / (x - 1);
+        }
+
+        function getDSRLimit(bankKey, totalIncome) {
+            const bank = BANKS[bankKey];
+            if (bank.minIncome && totalIncome < bank.minIncome) {
+                return { limit: 0, reason: `Min Income RM${bank.minIncome}` };
+            }
+            for (const tier of bank.dsrRules) {
+                if (totalIncome <= tier.maxIncome) {
+                    return { limit: tier.limit, reason: `Matches Tier < ${tier.maxIncome}` };
+                }
+            }
+            return { limit: 0, reason: "No matching DSR tier" };
+        }
+
+        function generateTierDisplay(bankKey, currentIncome) {
+            const bank = BANKS[bankKey];
+            let tierHTML = '';
+
+            // Handle banks with minimum income requirement
+            if (bank.minIncome) {
+                tierHTML += `<div class="tier-item ${currentIncome >= bank.minIncome ? 'active' : ''}">
+            <span class="tier-range">Min Income: RM ${bank.minIncome.toLocaleString()}</span>
+            <span class="tier-limit">${bank.dsrRules[0].limit}%</span>
+        </div>`;
+                return tierHTML;
+            }
+
+            // Handle banks with NDI requirements
+            if (bank.ndi) {
+                tierHTML += `<div class="tier-item" style="font-size: 0.7rem; background: rgba(59, 130, 246, 0.1); margin-bottom: 0.4rem;">
+            <span style="color: #60a5fa;">NDI Min (Single): RM ${bank.ndi.single}</span>
+            <span style="color: #60a5fa;">Joint: RM ${bank.ndi.joint}</span>
+        </div>`;
+            }
+
+            // Generate tier items
+            let previousMax = 0;
+            bank.dsrRules.forEach((tier, index) => {
+                const isActive = currentIncome > previousMax && currentIncome <= tier.maxIncome;
+                let rangeText = '';
+
+                if (tier.maxIncome === Infinity) {
+                    rangeText = `RM ${previousMax.toLocaleString()}+`;
+                } else {
+                    if (previousMax === 0) {
+                        rangeText = `≤ RM ${tier.maxIncome.toLocaleString()}`;
+                    } else {
+                        rangeText = `RM ${(previousMax + 1).toLocaleString()} - ${tier.maxIncome.toLocaleString()}`;
+                    }
+                }
+
+                tierHTML += `<div class="tier-item ${isActive ? 'active' : ''}">
+            <span class="tier-range">${rangeText}</span>
+            <span class="tier-limit">${tier.limit}%</span>
+        </div>`;
+
+                previousMax = tier.maxIncome;
+            });
+
+            return tierHTML;
+        }
+
+        // --- Modal Logic ---
+        const modal = {
+            overlay: document.getElementById('detailModal'),
+            title: document.getElementById('modalBankName'),
+            limitMsg: document.getElementById('modalLimitMsg'),
+            status: document.getElementById('modalStatus'),
+            closeBtn: document.getElementById('closeModal'),
+            basic: document.getElementById('modalBasic'),
+            allowance: document.getElementById('modalAllowance'),
+            variable: document.getElementById('modalVariable'),
+            rental: document.getElementById('modalRental'),
+            totalIncome: document.getElementById('modalTotalIncome'),
+            limitPct: document.getElementById('modalLimitPct'),
+            maxAllowed: document.getElementById('modalMaxAllowed'),
+            existing: document.getElementById('modalExisting'),
+            installmentCap: document.getElementById('modalInstallmentCap'),
+            maxLoan: document.getElementById('modalMaxLoan')
+        };
+
+        function openDetailModal(data) {
+            modal.title.textContent = data.name;
+            modal.limitMsg.textContent = `DSR Limit: ${data.limit}% (${data.reason})`;
+
+            if (data.isApproved) {
+                modal.status.textContent = 'ELIGIBLE ✅';
+                modal.status.style.background = 'rgba(74, 222, 128, 0.2)';
+                modal.status.style.color = '#4ade80';
+            } else {
+                modal.status.textContent = 'NOT ELIGIBLE ❌';
+                modal.status.style.background = 'rgba(244, 63, 94, 0.2)';
+                modal.status.style.color = '#f43f5e';
+            }
+
+            modal.basic.textContent = formatCurrency(data.breakdown.basic);
+            modal.allowance.textContent = formatCurrency(data.breakdown.allowance);
+            modal.variable.textContent = formatCurrency(data.breakdown.variable);
+            modal.rental.textContent = formatCurrency(data.breakdown.rental);
+            modal.totalIncome.textContent = formatCurrency(data.breakdown.totalIncome);
+
+            const ml = data.mlData;
+            modal.limitPct.textContent = `${ml.limitPct}%`;
+            modal.maxAllowed.textContent = formatCurrency(ml.maxAllowed);
+            modal.existing.textContent = `- ${formatCurrency(ml.existing)}`;
+
+            if (ml.available > 0) {
+                modal.installmentCap.textContent = formatCurrency(ml.available);
+                modal.installmentCap.style.color = 'white';
+            } else {
+                modal.installmentCap.textContent = 'RM 0 (Negative)';
+                modal.installmentCap.style.color = '#f43f5e';
+            }
+            modal.maxLoan.textContent = formatCurrency(ml.finalLoan);
+            modal.overlay.classList.remove('hidden');
+        }
+
+        modal.closeBtn.addEventListener('click', () => {
+            modal.overlay.classList.add('hidden');
+        });
+
+        modal.overlay.addEventListener('click', (e) => {
+            if (e.target === modal.overlay) {
+                modal.overlay.classList.add('hidden');
+            }
+        });
+
+        // --- Main Calculation ---
+        let bankMaxLoanData = [];
+
+        function calculate(showError = false) {
+            try {
+                let basic = getNumber(inputs.basic);
+                // Validation
+                if (showError && basic === 0) {
+                    alert("⚠️ Please enter your Basic Salary to verify eligibility.");
+                    return;
+                }
+
+                let allowance = getNumber(inputs.allowance);
+                let variable = getNumber(inputs.variable);
+                let rental = getNumber(inputs.rental);
+                let existing = getNumber(inputs.commitments);
+
+                // Always add Applicant 2 if values exist (default 0 from getNumber)
+                basic += getNumber(inputs.basic2);
+                variable += getNumber(inputs.variable2);
+                existing += getNumber(inputs.commit2);
+                const isJoint = basic > getNumber(inputs.basic); // Heuristic: If basic increased, it's joint. Or we can just default to always checking joint thresholds if total income is high? 
+                // Better approach: Check if App 2 fields have values to determine "Joint" status for NDI checks.
+                const hasApp2 = getNumber(inputs.basic2) > 0;
+
+                const epfAbleIncome = basic + allowance + variable;
+                const epfDeduction = epfAbleIncome * EPF_SOCSO_Rate;
+                const netEpfIncome = epfAbleIncome - epfDeduction;
+                const totalNetIncome = netEpfIncome + rental;
+
+                const spaPrice = getNumber(inputs.spa);
+                const margin = getNumber(inputs.margin) || 100; // Force default 100
+                const loanAmount = spaPrice * (margin / 100);
+                const rate = getNumber(inputs.rate);
+                const tenure = getNumber(inputs.tenure);
+                const newInstallment = calculateMonthlyInstallment(loanAmount, rate, tenure);
+                const totalCommitments = existing + newInstallment;
+
+                display.income.textContent = formatCurrency(totalNetIncome);
+                display.installment.textContent = formatCurrency(newInstallment);
+                display.commitments.textContent = formatCurrency(totalCommitments);
+                display.resultsList.innerHTML = '';
+
+                let eligibleBanks = 0;
+
+                if (totalNetIncome === 0) {
+                    display.resultsList.innerHTML = '<div class="empty-state">waiting for data... <br> Please enter your Income to reveal the 8 Banks</div>';
+                    display.eligibleCount.textContent = '0';
+                    updateAffordabilityDashboard([], 0);
+                    return;
+                }
+
+                bankMaxLoanData = [];
+
+                for (const [key, bank] of Object.entries(BANKS)) {
+                    try {
+                        const recog = bank.recognition || { variable: 1.0, rental: 1.0 };
+
+                        const bankBasic = basic;
+                        const bankAllowance = allowance;
+                        const bankVariable = variable * recog.variable;
+                        const bankRental = rental * recog.rental;
+
+                        const bankEpfAble = bankBasic + bankAllowance + bankVariable;
+                        const bankEpfDed = bankEpfAble * EPF_SOCSO_Rate;
+                        const bankNetIncome = (bankEpfAble - bankEpfDed) + bankRental;
+
+                        const { limit, reason } = getDSRLimit(key, bankNetIncome);
+                        const bankCommitments = totalCommitments;
+
+                        let dsrPercentage = 0;
+                        if (bankNetIncome > 0) dsrPercentage = (bankCommitments / bankNetIncome) * 100;
+
+                        const ndiValue = bankNetIncome - bankCommitments;
+                        const ndiThreshold = bank.ndi ? (hasApp2 ? bank.ndi.joint : bank.ndi.single) : 0;
+                        const passesNdi = ndiValue >= ndiThreshold;
+
+                        let isApproved = limit > 0 && dsrPercentage <= limit && bankNetIncome > 0;
+                        let finalReason = reason;
+
+                        if (isApproved && !passesNdi) {
+                            isApproved = false;
+                            finalReason = `Failed NDI (Min ${ndiThreshold})`;
+                        }
+
+                        if (isApproved) eligibleBanks++;
+
+                        // Max Loan Heuristic (x200 Rule) - User Requested Revert
+                        // 1. Calculate Allowable Installment for this specific bank
+                        // Recognitions for Max Loan (Usually same as eligibility, but strictly applied)
+                        const bankRecogVariable = bank.recognition ? bank.recognition.variable : 1.0;
+                        const bankRecogRental = bank.recognition ? bank.recognition.rental : 1.0;
+
+                        const mlBasic = basic;
+                        const mlAllowance = allowance;
+                        const mlVariable = variable * bankRecogVariable;
+                        const mlRental = rental * bankRecogRental;
+
+                        // Net Income for Max Loan calc (Standardized)
+                        // Note: Some banks might vary on OT recog for max loan vs eligibility, roughly simplified here.
+                        const mlEpfAble = mlBasic + mlAllowance + mlVariable;
+                        const mlNet = (mlEpfAble * (1 - EPF_SOCSO_Rate)) + mlRental;
+
+                        // 2. Max Allowable Debt Service
+                        const maxAllowedDebt = mlNet * (limit / 100);
+
+                        // 3. Available Capacity for New Loan
+                        const availableForLoan = maxAllowedDebt - existing;
+
+                        // 4. Calculate Max Loan using Rule of 200 (Heuristic)
+                        // This assumes a standard estimation factor rather than specific rate/tenure.
+                        const calculatedMaxLoan = availableForLoan > 0 ? availableForLoan * 200 : 0;
+
+                        // Render
+                        const clone = display.template.content.cloneNode(true);
+                        const card = clone.querySelector('.bank-card');
+
+                        card.querySelector('.bank-name').textContent = bank.name;
+                        card.querySelector('.val-income').textContent = formatCurrency(bankNetIncome);
+                        card.querySelector('.val-commit').textContent = formatCurrency(bankCommitments);
+
+                        card.querySelector('.val-ndi-left').textContent = formatCurrency(ndiValue);
+                        card.querySelector('.val-ndi-min').textContent = formatCurrency(ndiThreshold);
+                        card.querySelector('.val-ndi-status').innerHTML = passesNdi ?
+                            '<span style="color:#4ade80">NDI Passed ✅</span>' :
+                            '<span style="color:#f43f5e">NDI Failed ❌</span>';
+
+                        card.querySelector('.val-max-loan').textContent = formatCurrency(calculatedMaxLoan);
+                        card.querySelector('.val-limit').textContent = limit + '%';
+                        card.querySelector('.val-dsr').textContent = dsrPercentage.toFixed(1) + '%';
+                        card.querySelector('.limit-reason').textContent = finalReason;
+
+                        // Populate DSR Tiers
+                        const tierList = card.querySelector('.tier-list');
+                        tierList.innerHTML = generateTierDisplay(key, bankNetIncome);
+
+
+                        const bar = card.querySelector('.progress-fill');
+                        bar.style.width = Math.min(dsrPercentage, 100) + '%';
+                        if (isApproved) {
+                            bar.style.backgroundColor = '#4ade80';
+                            card.classList.add('approved');
+                            card.querySelector('.bank-status').textContent = 'APPROVED';
+                        } else {
+                            bar.style.backgroundColor = '#f43f5e';
+                            card.classList.add('rejected');
+                            card.querySelector('.bank-status').textContent = 'REJECTED';
+                        }
+
+                        card.addEventListener('click', () => {
+                            openDetailModal({
+                                name: bank.name,
+                                limit,
+                                reason: finalReason,
+                                dsrPercentage,
+                                isApproved,
+                                breakdown: {
+                                    basic: bankBasic,
+                                    allowance: allowance,
+                                    variable: bankVariable,
+                                    rental: bankRental,
+                                    totalIncome: bankNetIncome,
+                                    existing: bankCommitments,
+                                    newInstallment: newInstallment,
+                                    totalCommitments: bankCommitments
+                                },
+                                mlData: {
+                                    net: mlNet,
+                                    limitPct: limit,
+                                    maxAllowed: maxAllowedDebt,
+                                    existing: existing,
+                                    available: availableForLoan,
+                                    finalLoan: calculatedMaxLoan
+                                }
+                            });
+                        });
+
+                        display.resultsList.appendChild(clone);
+
+                        bankMaxLoanData.push({
+                            name: bank.name,
+                            maxLoan: calculatedMaxLoan,
+                            isRejected: !isApproved,
+                            reason: finalReason
+                        });
+
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+
+                display.eligibleCount.textContent = `${eligibleBanks} / ${Object.keys(BANKS).length} Banks`;
+                updateAffordabilityDashboard(bankMaxLoanData, loanAmount);
+            } catch (err) {
+                console.error("Critical Calculation Error:", err);
+            }
+        }
+
+        function updateAffordabilityDashboard(data, targetLoan) {
+            const container = document.getElementById('affordabilityList');
+            const targetDisplay = document.getElementById('targetLoanDisplay');
+            if (!container) return;
+
+            container.innerHTML = '';
+            targetDisplay.textContent = targetLoan > 0 ? formatCurrency(targetLoan) : 'Set SPA Price';
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="empty-state">Enter Income to see analysis</div>';
+                return;
+            }
+
+            data.sort((a, b) => b.maxLoan - a.maxLoan);
+            // If targetLoan is 0, use the highest max loan as the scale reference
+            const highestMax = Math.max(...data.map(d => d.maxLoan), targetLoan || 0);
+
+            data.forEach(item => {
+                const widthPercent = highestMax > 0 ? (item.maxLoan / highestMax) * 100 : 0;
+                let statusHtml = '';
+                let barClass = '';
+
+                if (item.isRejected) {
+                    statusHtml = `<span class="status-shortfall">REJECTED (${item.reason})</span>`;
+                    barClass = 'rejected';
+                } else if (targetLoan > 0) {
+                    // Contextual Status if Target Exists
+                    const isCovered = item.maxLoan >= targetLoan;
+                    const gap = item.maxLoan - targetLoan;
+
+                    if (isCovered) {
+                        statusHtml = `<span class="status-surplus">+${formatCurrency(gap).replace('RM ', '')}</span>`;
+                        barClass = 'covered';
+                    } else {
+                        statusHtml = `<span class="status-shortfall">Short -${formatCurrency(Math.abs(gap)).replace('RM ', '')}</span>`;
+                        barClass = 'short';
+                    }
+                } else {
+                    // No Target - Just show amount
+                    statusHtml = `<span style="color:#94a3b8">Max Loan Available</span>`;
+                    barClass = 'covered'; // Default color
+                }
+
+                container.innerHTML += `
+            <div class="affordability-item">
+                <div class="afford-name">${item.name}</div>
+                <div>
+                     <div class="afford-bar-track">
+                        <div class="afford-bar-fill ${barClass}" style="width: ${widthPercent}%"></div>
+                     </div>
+                     <span class="afford-status">${statusHtml}</span>
+                </div>
+                <div class="afford-val">${formatCurrency(item.maxLoan).replace('RM ', '')}</div>
+            </div>
+        `;
+            });
+        }
+
+        // --- Initialization ---
+        // --- Debugging Error Handler ---
+        const errDiv = document.createElement('div');
+        errDiv.style.position = 'fixed';
+        errDiv.style.bottom = '0';
+        errDiv.style.left = '0';
+        errDiv.style.background = 'red';
+        errDiv.style.color = 'white';
+        errDiv.style.width = '100%';
+        errDiv.style.zIndex = '9999';
+        errDiv.id = 'debugErrorLog';
+        document.body.appendChild(errDiv);
+
+        window.onerror = function (message, source, lineno, colno, error) {
+            errDiv.innerHTML += `Global Error: ${message} at ${lineno}:${colno}<br>`;
+        };
+
+        // --- Initialization ---
+        try {
+            console.log("System Initializing...");
+
+            inputs = {
+                basic: document.getElementById('basicSalary'),
+                allowance: document.getElementById('fixedAllowance'),
+                variable: document.getElementById('variableIncome'),
+                rental: document.getElementById('rentalIncome'),
+                basic2: document.getElementById('basicSalary2'),
+                variable2: document.getElementById('variableIncome2'),
+                commit2: document.getElementById('existingCommitments2'),
+                app2Section: document.getElementById('app2Section'),
+                commitments: document.getElementById('existingCommitments'),
+                spa: document.getElementById('spaPrice'),
+                margin: document.getElementById('loanMargin'),
+                tenure: document.getElementById('loanTenure'),
+                rate: document.getElementById('interestRate')
+            };
+
+            if (!inputs.basic) {
+                errDiv.innerHTML += "CRITICAL: basicSalary element missing!<br>";
+            }
+
+            // Attach Input Listeners
+            Object.values(inputs).forEach(input => {
+                if (input && input instanceof HTMLElement) {
+                    input.addEventListener('input', () => {
+                        try {
+                            calculate(false);
+                        } catch (e) {
+                            errDiv.innerHTML += `Calc Error: ${e.message}<br>`;
+                        }
+                    });
+                }
+            });
+
+            calculate();
+            calculate();
+            console.log("System Ready.");
+            // Alert for user confirmation on mobile
+            // alert("System Loaded Successfully!"); 
+            // Commented out to avoid annoyance, but maybe user needs it? 
+            // Let's make the Title change color to indicate ready
+            document.querySelector('h1').style.color = '#4ade80';
+            document.querySelector('h1').textContent += " (Ready)";
+        } catch (e) {
+            errDiv.innerHTML += `Init Error: ${e.message}<br>`;
+        }
+
+    </script>
+</body>
+
+</html>
